@@ -1,0 +1,20 @@
+{
+  "说明": "键名用浏览器的 event.code。改完保存，刷新页面生效。",
+  "schemes": [
+    {
+      "name": "标准（细妹用 K、L）",
+      "p1": { "left": "KeyA", "right": "KeyD", "up": "KeyW", "down": "KeyS", "act": "KeyF", "ability": "KeyG" },
+      "p2": { "left": "ArrowLeft", "right": "ArrowRight", "up": "ArrowUp", "down": "ArrowDown", "act": "KeyK", "ability": "KeyL" }
+    },
+    {
+      "name": "备用一（细妹用 句号、斜杠）",
+      "p1": { "left": "KeyA", "right": "KeyD", "up": "KeyW", "down": "KeyS", "act": "KeyF", "ability": "KeyG" },
+      "p2": { "left": "ArrowLeft", "right": "ArrowRight", "up": "ArrowUp", "down": "ArrowDown", "act": "Period", "ability": "Slash" }
+    },
+    {
+      "name": "备用二（细妹用小键盘 0 和 点）",
+      "p1": { "left": "KeyA", "right": "KeyD", "up": "KeyW", "down": "KeyS", "act": "KeyF", "ability": "KeyG" },
+      "p2": { "left": "ArrowLeft", "right": "ArrowRight", "up": "ArrowUp", "down": "ArrowDown", "act": "Numpad0", "ability": "NumpadDecimal" }
+    }
+  ]
+}

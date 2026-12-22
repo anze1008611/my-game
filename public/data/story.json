@@ -1,0 +1,52 @@
+{
+  "说明": "所有剧情和台词都在这里。改完保存，刷新页面生效。zh 是中文，en 是英文。",
+  "title": { "zh": "熊家婆之夜", "en": "The Night of Bear Granny" },
+  "names": {
+    "xiu": { "zh": "阿秀", "en": "Ah Xiu" },
+    "mei": { "zh": "细妹", "en": "Sai Mui" },
+    "bear": { "zh": "熊家婆", "en": "Bear Granny" }
+  },
+  "zones": {
+    "intro": {
+      "objective": { "zh": "一起打开灶下的门", "en": "Open the kitchen door together" },
+      "hint": { "zh": "阿秀把木箱推到木架左边；细妹踩着箱子跳上去，按住互动拨开门闩。两人都到门口，门才会开。", "en": "Ah Xiu pushes the crate to the left of the shelf. Sai Mui jumps up from it and holds Interact at the latch. The door opens when both are there." }
+    },
+    "fire": {
+      "objective": { "zh": "灶火照着，熊守在那头。细妹要去拉动门闩绳", "en": "The fire lights the room. Sai Mui must reach the rope" },
+      "hint": { "zh": "细妹先在锅边抹灰，蹲下钻洞。阿秀舀水，按住能力键瞄准，越过矮墙泼灭灶火。火每 6 秒会重新点着，要再泼一次，别泼到细妹。", "en": "Sai Mui puts on soot and crawls through the hole. Ah Xiu fills the ladle and lobs water over the wall. The fire comes back every 6 seconds. Don't splash Sai Mui." }
+    },
+    "trough": {
+      "objective": { "zh": "竹槽漏水，会洗掉灰。两人都要到右边的门", "en": "The leaking trough washes soot off. Both must reach the right door" },
+      "hint": { "zh": "细妹取灰，抹黑自己和木桶。阿秀按住互动举起竹槽，细妹蹲着过去，塞住水口。然后阿秀蹲在木桶后推着走，推到熊跟前停下。细妹到熊的右边学猫叫，熊会转身听 2 秒，阿秀趁这时翻过木桶，冲到门口。", "en": "Sai Mui soots herself and the barrel. Ah Xiu holds up the trough while Sai Mui sneaks past and plugs it. Then Ah Xiu crouches behind the barrel and pushes it up to the bear. Sai Mui meows on the bear's far side; it turns and listens for 2 seconds. That is when Ah Xiu climbs over the barrel and runs for the door." }
+    },
+    "face": {
+      "objective": { "zh": "把熊脸上的锅底灰洗掉，泼中三次", "en": "Wash the soot off the bear's face: three hits" },
+      "hint": { "zh": "细妹抹灰，到熊的右边学猫叫，它会抬头听，放下袖子。阿秀趁这时站起来泼水，泼完蹲到矮墙后。细妹叫完要走开，它会过来闻。", "en": "Sai Mui meows on the bear's right side. It looks up and lowers its sleeve. Ah Xiu stands, throws, then ducks behind the low wall. Sai Mui must move away after each meow." }
+    }
+  },
+  "lines": {
+    "fireOut": { "who": "bear", "zh": "咦？火怎么熄了？外婆来吹一吹。", "en": "Eh? The fire's out? Grandma will blow on it." },
+    "fireBack": { "who": "bear", "zh": "呼……着了，着了。", "en": "Whoo... there it goes." },
+    "ropeDone": { "who": "bear", "zh": "隔壁什么响？外婆去看看。", "en": "What was that next door? Grandma will go and see." },
+    "meow": { "who": "mei", "zh": "喵～", "en": "Meow~" },
+    "listen": { "who": "bear", "zh": "嗯？哪来的猫？", "en": "Hm? Where's that cat?" },
+    "suspicious": { "who": "bear", "zh": "……嗯？", "en": "...Hm?" },
+    "search": { "who": "bear", "zh": "是哪个在那里呀？", "en": "Who's over there?" },
+    "chase": { "who": "bear", "zh": "莫跑！外婆寻你们困觉！", "en": "Don't run! Grandma's putting you to bed!" },
+    "lost": { "who": "bear", "zh": "怪了，人呢？", "en": "Strange. Where did she go?" },
+    "giveUp": { "who": "bear", "zh": "哎哟，外婆跑不动了。歇一歇，歇一歇。", "en": "Oh dear, Grandma can't run any more. A little rest." },
+    "caught": { "who": "bear", "zh": "外婆抱你去睡。", "en": "Grandma will carry you to bed." },
+    "rescued": { "who": "both", "zh": "解开了，快走！", "en": "You're free. Go!" },
+    "washed": { "who": "mei", "zh": "我的灰！洗掉了！", "en": "My soot! It's washed off!" },
+    "plugDone": { "who": "mei", "zh": "塞住了！", "en": "Plugged!" },
+    "barrelWalks": { "who": "bear", "zh": "木桶自己会走？！", "en": "A barrel that walks?!" },
+    "blocked": { "who": "bear", "zh": "哎哟，袖子都湿了。谁泼的？", "en": "Oh my, my sleeve is wet. Who did that?" },
+    "hit1": { "who": "bear", "zh": "哪来的水？漏雨了？", "en": "Where's this water from? Is the roof leaking?" },
+    "hit2": { "who": "bear", "zh": "哎呀，外婆的脸……莫看，莫看。", "en": "Oh dear, Grandma's face... don't look, don't look." },
+    "hit3": { "who": "xiu", "zh": "（那是……棕色的毛？！）", "en": "(Is that... brown fur?!)" }
+  },
+  "end": {
+    "zh": "水瓢从架上翻倒，熊赶紧拉紧头巾。姐妹对视一眼，把叫声咽了回去。",
+    "en": "The ladle clatters off the shelf. The bear pulls its scarf tight. The sisters look at each other and swallow a scream."
+  }
+}

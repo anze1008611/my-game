@@ -1,0 +1,47 @@
+:root { --paper: #f5ecd7; --night: #161a3a; --deep: #0d1027; --xiu: #5cc8e6; --mei: #f7b3c4; --ok: #9be08a; --line: #5a64a0; --danger: #ff6a52; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep); color: var(--paper); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+#game { position: fixed; inset: 0; }
+#game canvas { display: block; }
+/* 界面按 1920×1080 排版，再整体缩放，和画面对齐 */
+#ui { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; margin: -540px 0 0 -960px; transform: scale(var(--scale, 1)); pointer-events: none; font-size: 26px; line-height: 1.5; }
+#ui [hidden] { display: none !important; }
+
+.seam { position: absolute; left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: repeating-linear-gradient(var(--paper) 0 34px, transparent 34px 54px); }
+.goal { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); max-width: 1300px; padding: 10px 28px; background: rgb(13 16 39 / .82); border-radius: 10px; text-align: center; }
+.goal b { font-size: 30px; }
+.goal .hint { font-size: 24px; color: #d9dcf2; margin-top: 4px; text-align: left; }
+.goal small { display: block; font-size: 20px; color: #aeb4da; }
+.keys { position: absolute; bottom: 22px; padding: 10px 20px; background: rgb(13 16 39 / .82); border-radius: 10px; font-size: 22px; white-space: nowrap; }
+.keys.xiu { left: 24px; border-left: 8px solid var(--xiu); }
+.keys.mei { right: 24px; border-right: 8px solid var(--mei); }
+.keys.off { opacity: .55; }
+.sub { position: absolute; left: 50%; bottom: 80px; transform: translateX(-50%); max-width: 1200px; padding: 8px 26px; background: rgb(13 16 39 / .86); border-radius: 8px; font-size: 32px; text-align: center; }
+.sub .bear { color: #ffb09e; } .sub .xiu { color: var(--xiu); } .sub .mei { color: var(--mei); } .sub .both { color: var(--ok); }
+.fail { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(13 16 39 / .55); font-size: 54px; font-weight: 700; }
+.f3 { position: absolute; left: 24px; top: 330px; padding: 12px 18px; background: rgb(0 0 0 / .78); border-radius: 8px; font: 20px/1.55 ui-monospace, Consolas, "Noto Sans Mono CJK SC", monospace; white-space: pre; }
+
+.menu { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgb(13 16 39 / .88); pointer-events: auto; padding: 40px; }
+.menu h1 { font-size: 84px; margin: 0; letter-spacing: .08em; }
+.menu h2 { font-size: 48px; margin: 0; }
+.menu p { margin: 0; max-width: 1200px; text-align: center; color: #d9dcf2; }
+.row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; align-items: center; }
+button { font: inherit; font-size: 28px; color: var(--paper); background: #2b3264; border: 3px solid var(--line); border-radius: 12px; padding: 12px 30px; cursor: pointer; }
+button:hover { background: #3a4380; }
+button:focus-visible { outline: 5px solid var(--ok); outline-offset: 3px; }
+button.main { background: var(--paper); color: var(--deep); border-color: var(--paper); font-weight: 700; font-size: 34px; }
+button.main:hover { background: #fff; }
+table { border-collapse: collapse; font-size: 26px; }
+th, td { padding: 8px 22px; border-bottom: 2px solid #39427c; text-align: right; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+td.long { color: var(--danger); font-weight: 700; }
+textarea { width: 1100px; height: 190px; font: 20px/1.5 ui-monospace, Consolas, monospace; background: var(--deep); color: var(--paper); border: 2px solid var(--line); border-radius: 8px; padding: 12px; }
+
+.caps { display: grid; grid-template-columns: repeat(6, 128px); gap: 12px; }
+.cap { border: 3px solid var(--line); border-radius: 12px; padding: 10px 4px; text-align: center; background: var(--night); }
+.cap b { display: block; font-size: 30px; white-space: nowrap; } .cap span { font-size: 20px; color: #aeb4da; }
+.cap.on { background: var(--ok); color: var(--deep); border-color: var(--ok); } .cap.on span { color: var(--deep); }
+.combo { display: flex; gap: 14px; align-items: center; font-size: 26px; min-width: 980px; padding: 8px 18px; border-radius: 10px; background: var(--night); }
+.combo .mark { width: 130px; color: #aeb4da; } .combo.done .mark { color: var(--ok); font-weight: 700; } .combo .now { margin-left: auto; font-size: 22px; color: #aeb4da; }
+.error { position: fixed; inset: 0; display: grid; place-content: center; gap: 16px; padding: 40px; text-align: center; background: var(--deep); font-size: 22px; line-height: 1.7; }
+.error h1 { font-size: 30px; margin: 0; }

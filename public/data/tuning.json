@@ -1,0 +1,27 @@
+{
+  "players": {
+    "xiu": { "width": 70, "height": 190, "crouchHeight": 120, "runSpeed": 330, "sneakSpeed": 150, "jumpHeight": 165, "pushSpeed": 170 },
+    "mei": { "width": 56, "height": 135, "crouchHeight": 80, "runSpeed": 370, "sneakSpeed": 150, "jumpHeight": 260, "pushSpeed": 0 },
+    "accel": 3200,
+    "gravity": 2400,
+    "coyoteSeconds": 0.1,
+    "jumpBufferSeconds": 0.12
+  },
+  "rescue": { "holdSeconds": 1, "limitSeconds": 6, "range": 90, "graceSeconds": 3 },
+  "restartSeconds": 1.2,
+  "water": { "gravity": 1800, "liftSpeed": 950, "minThrow": 180, "maxThrow": 800, "chargeSeconds": 1.2, "splashRadius": 110, "noiseSeconds": 3 },
+  "ash": { "handfuls": 2 },
+  "fire": { "relightSeconds": 6, "douseRadius": 150 },
+  "bear": {
+    "width": 140, "height": 260,
+    "walkSpeed": 150, "chaseSpeed": 430, "relightWalkSpeed": 200,
+    "sightDark": 750,
+    "seeLit": 260, "seeDark": 150, "seeMovingObject": 25, "closeReach": 200, "closeFactor": 4, "listenFactor": 0.3, "calmDown": 15,
+    "suspiciousAt": 25, "searchAt": 60,
+    "loseSeconds": 1.5, "standoffSeconds": 2.5, "gloatSeconds": 4, "catchReach": 75,
+    "listenSeconds": 2.6, "ignoreMeowSeconds": 3, "sniffSeconds": 1.5, "sniffRadius": 90, "sniffRate": 60,
+    "wipeSeconds": 1.4, "peekSeconds": 2.2
+  },
+  "meowCooldownSeconds": 1.2,
+  "hitsToWin": 3
+}
