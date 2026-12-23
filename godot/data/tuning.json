@@ -1,0 +1,27 @@
+{
+  "说明": "手感数值。单位是米、秒。改完保存，重新打开游戏生效。",
+  "players": {
+    "xiu": { "width": 0.48, "height": 1.30, "crouchHeight": 0.82, "runSpeed": 2.40, "sneakSpeed": 1.03, "jumpHeight": 1.13, "pushSpeed": 1.20 },
+    "mei": { "width": 0.38, "height": 1.05, "crouchHeight": 0.55, "runSpeed": 2.65, "sneakSpeed": 1.05, "jumpHeight": 1.78, "pushSpeed": 0 },
+    "accel": 22, "gravity": 16.4, "coyoteSeconds": 0.1, "jumpBufferSeconds": 0.12
+  },
+  "tilt": { "speed": 5.5, "minImpact": 2.4, "meiBase": 0.3, "meiGain": 0.072, "meiMax": 3.7, "xiuBase": 0.2, "xiuGain": 0.03, "xiuMax": 1.4 },
+  "rescue": { "holdSeconds": 1, "limitSeconds": 6, "range": 0.65, "graceSeconds": 3 },
+  "restartSeconds": 1.2,
+  "water": { "gravity": 12.3, "liftSpeed": 6.5, "minThrow": 1.25, "maxThrow": 5.5, "chargeSeconds": 1.2, "splashRadius": 0.75, "noiseSeconds": 3 },
+  "ash": { "handfuls": 2 },
+  "fire": { "relightSeconds": 6.5, "douseRadius": 1.05 },
+  "bear": {
+    "width": 0.96, "height": 1.9,
+    "walkSpeed": 1.03, "chaseSpeed": 2.95, "relightWalkSpeed": 1.37,
+    "sightDark": 5.1,
+    "seeLit": 230, "seeDark": 140, "seeMovingObject": 25, "seePlainObject": 70, "closeReach": 1.35, "closeFactor": 4, "listenFactor": 0.3, "calmDown": 15,
+    "suspiciousAt": 25, "searchAt": 60,
+    "loseSeconds": 1.5, "standoffSeconds": 2.5, "gloatSeconds": 4, "catchReach": 0.55,
+    "listenSeconds": 2.8, "ignoreMeowSeconds": 3, "sniffSeconds": 1.5, "sniffRadius": 0.62, "sniffRate": 60,
+    "wipeSeconds": 1.6, "peekSeconds": 2.2, "basketSeconds": 5.0
+  },
+  "meowCooldownSeconds": 1.2,
+  "hitsToWin": 3,
+  "barSeconds": 1.3
+}

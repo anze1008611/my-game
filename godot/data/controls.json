@@ -1,0 +1,14 @@
+{
+  "说明": "键名用 Godot 的键名，例如 A、Left、Period、Kp 0。改完保存，重新打开游戏生效。",
+  "schemes": [
+    { "name": "标准（细妹用 K、L）",
+      "p1": { "left": "A", "right": "D", "up": "W", "down": "S", "act": "F", "ability": "G" },
+      "p2": { "left": "Left", "right": "Right", "up": "Up", "down": "Down", "act": "K", "ability": "L" } },
+    { "name": "备用一（细妹用 句号、斜杠）",
+      "p1": { "left": "A", "right": "D", "up": "W", "down": "S", "act": "F", "ability": "G" },
+      "p2": { "left": "Left", "right": "Right", "up": "Up", "down": "Down", "act": "Period", "ability": "Slash" } },
+    { "name": "备用二（细妹用小键盘 0 和 点）",
+      "p1": { "left": "A", "right": "D", "up": "W", "down": "S", "act": "F", "ability": "G" },
+      "p2": { "left": "Left", "right": "Right", "up": "Up", "down": "Down", "act": "Kp 0", "ability": "Kp Period" } }
+  ]
+}
