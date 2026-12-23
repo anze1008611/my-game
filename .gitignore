@@ -3,3 +3,5 @@ dist/
 release/
 tests/e2e/out/
 *.log
+prototypes/**/scene.glb
+prototypes/**/.godot/
