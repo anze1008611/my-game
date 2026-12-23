@@ -90,7 +90,10 @@ func t_coop() -> void:
 		ok("第 %d 拍两人能过" % (z + 1), done and maxf(st.idle[0], st.idle[1]) <= 8.0, "%.1f 秒，被兜 %d，重来 %d，最长空等 阿秀 %.1f 细妹 %.1f" % [st.seconds, st.catches, st.restarts, st.idle[0], st.idle[1]])
 	var s := Sim.new(data); var bot := Bot.new()
 	for k in 60 * 300: if s.phase != "won": s.step(bot.next(s))
-	ok("从头到尾一口气通关", s.phase == "won", "%.0f 秒" % s.time)
+	var n: int = s.stats.reduce(func(a, q): return a + q.catches, 0)
+	ok("从头到尾一口气通关，没被兜", s.phase == "won" and n == 0, "%.0f 秒，被兜 %d" % [s.time, n])
+	s = Sim.new(data, 1); s.dolls[0].water = true; hold(s, "ability", "", 0.4); s.step([key("down"), key("")]); hold(s, "", "", 0.3)
+	ok("瞄准时按下，水不会泼出去", s.dolls[0].water and s.drops.is_empty())
 func t_slow() -> void:
 	for q: Array in [[3, 1], [6, 1], [8, 1]]:
 		for z in 4: var s := Sim.new(data, z); ok("反应慢 %.2f 秒也能过第 %d 拍" % [q[0] * (q[1] + 1) / 60.0, z + 1], play(s, z, 120.0, q[0], q[1]), "停在 X%.1f M%.1f 重来%d" % [s.dolls[0].x, s.dolls[1].x, s.stats[z].restarts])

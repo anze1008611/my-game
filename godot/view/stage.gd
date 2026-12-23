@@ -12,7 +12,7 @@ var moons: Array[SpotLight3D] = []; var shafts: Array[MeshInstance3D] = []; var 
 var props := {}; var flames := []; var hangs := []; var bowls: Array[Node3D] = []; var balls: Array[RigidBody3D] = []; var pushers := []; var embers: Node3D
 var fire_k := 1.0; var night := 0.0; var t := 0.0; var tick := 0.0; var door_open := 0.0; var bar_pos := 0.0; var basket := { "y": 3.15, "x": 14.9, "vy": 0.0, "state": "up", "spin": 0.0 }; var rope_y := 0.0; var rope_v := 0.0; var fence_y := 0.0; var fence_v := 0.0
 var gst := [{}, {}]; var bst := { "yaw": -1.0, "z": -.3, "dive": 0.0 }; var talk := { "xiu": 0.0, "mei": 0.0, "bear": 0.0 }; var tension := 0.0; var wash := 0.0; var strings := []; var ending := ""; var tableau := -1.0
-var cat := {}; var lid_hop := 0.0; var quality := 2; var alive := [1.0, 1.0]; var lamp_on := 1.0; var freeze := 0.0
+var cat := {}; var lid_hop := 0.0; var quality := 2; var alive := [1.0, 1.0]; var lamp_on := 1.0; var freeze := 0.0; var alpha := 1.0; var bear_px := INF; var cam_shake := true
 
 func _init(level: Dictionary) -> void: L = level
 
@@ -112,10 +112,26 @@ func sync(dt: float) -> void:
 	do_bear(dt, beat_); light(dt, beat_); things(dt); fx.step(dt); look_cam(dt)
 	for k: String in talk: talk[k] = maxf(0.0, talk[k] - dt)
 
+## 换一局：把画面这边记着的东西清掉
+func reset(new_sim) -> void:
+	sim = new_sim; wash = 0.0; tension = 0.0; freeze = 0.0; shake = 0.0; cam_goal = null; bear_px = INF; door_open = 0.0; props.bar.rotation = Vector3.ZERO; bst.dive = 1.0 if sim.beat == 3 else 0.0; basket = { "y": 3.15, "x": 14.9, "vy": 0.0, "state": "up", "spin": 0.0 }; fence_y = 1.95 * sim.fence_lift; fence_v = 0.0; night = 0.0 if sim.fire_on else 1.0; fire_k = 1.0 - night
+	for w in 2: gst[w].merge({ "yaw": 1.0, "z": [-.14, .16][w], "do": "", "age": 9.0, "squash": 0.0, "sq_v": 0.0, "spin": 0.0, "wet": 0.0, "soot": 0.0, "mood": "calm" }, true); for k in ["face_yaw", "face_z", "end"]: gst[w].erase(k)
+	for d in fx.prints: d.visible = false
+	unthread(); reborn()
+func reborn() -> void:
+	bear_px = INF; if sim.beat < 2: wash = 0.0
+	for w in 2: gst[w].do = ""; gst[w].age = 9.0; gst[w].yaw = sim.dolls[w].facing * .8
+	if cam_goal == null: look_cam(0.0, true)
+func threads(k: float, hold: float) -> void:
+	for w in 2:
+		var g := girls[w]; var top := Vector3(sim.dolls[w].x, 5.2, .1); var i := w * 3; var a := clampf(k * 1.4 - w * .3, 0, 1) if hold >= 1.0 else hold
+		for q: Array in [[0, g.global_transform * g.hand[0].origin, -.35], [1, g.global_transform * g.hand[1].origin, .35], [2, g.head.global_position + Vector3(0, .25 if w == 0 else .2, 0), 0.0]]: fx.thread(i + q[0], top + Vector3(q[2], 0, 0), q[1], a)
+func unthread() -> void: for s in fx.strings: s.visible = false
+
 func start_do(w: int, what: String) -> void: gst[w].do = what; gst[w].age = 0.0; tick = TICK
 
 func girl(w: int, dt: float, beat_: bool) -> void:
-	var p = sim.dolls[w]; var g := girls[w]; var s: Dictionary = gst[w]; s.age += dt; var vx: float = (p.x - p.px) * 60.0
+	var p = sim.dolls[w]; var g := girls[w]; var s: Dictionary = gst[w]; s.age += dt; var vx: float = (p.x - p.px) * 60.0; var px := lerpf(p.px, p.x, alpha); var py := lerpf(p.py, p.y, alpha)
 	var hold: String = p.target; var do_: String = s.do
 	if s.age > { "throw": .34, "scoop": .42, "meow": .75, "soot": .65, "land": .22, "shake": .55, "tap": .26, "pet": 1.5, "wave": 1.2 }.get(do_, 0.0): do_ = ""; s.do = ""
 	if do_ == "land" and absf(vx) > .3: do_ = ""
@@ -124,7 +140,7 @@ func girl(w: int, dt: float, beat_: bool) -> void:
 	var near := 99.0
 	if sim.bear and sim.bear.task == "chase": near = absf(sim.bear.x - p.x)
 	var mood: String = "scared" if near < 4.5 else "hide" if p.hidden and p.grounded else "cross" if s.mood == "cross" else "happy" if s.mood == "happy" else "calm"
-	if ending != "": do_ = s.end if s.has("end") else ""
+	if s.has("end"): do_ = s.end
 	# 朝向和前后：走路斜着对镜头，做事就转向东西
 	var yaw: float = p.facing * (1.02 if absf(vx) > .3 or not p.grounded else .78); var z: float = [-.14, .16][w]
 	if do_ in ["rope", "ladle"]: yaw = 2.5; z = -.02 if do_ == "rope" else .02
@@ -142,7 +158,7 @@ func girl(w: int, dt: float, beat_: bool) -> void:
 	else: s.spin = 0.0 if absf(s.spin) < .1 else move_toward(s.spin, TAU * roundf(s.spin / TAU), dt * 22.0)
 	if absf(s.spin - TAU * roundf(s.spin / TAU)) < .01 and not p.launched: s.spin = 0.0
 	var tilt_ := 0.0; if p.on_tilt: tilt_ = -atan(sim.tilt * L.tilt.swing / L.tilt.half)
-	g.position = Vector3(p.x, p.y, s.z); g.basis = Basis(Vector3(0, 0, 1), tilt_) * Basis(Vector3.UP, s.yaw + s.spin) * Basis.from_scale(Vector3(1.0 - s.squash * .5, 1.0 + s.squash, 1.0 - s.squash * .5)); g.visible = true
+	g.position = Vector3(px, py, s.z); g.basis = Basis(Vector3(0, 0, 1), tilt_) * Basis(Vector3.UP, s.yaw + s.spin) * Basis.from_scale(Vector3(1.0 - s.squash * .5, 1.0 + s.squash, 1.0 - s.squash * .5)); g.visible = true
 	# 湿和灰
 	s.wet = move_toward(s.wet, p.wet, dt * (6.0 if p.wet > s.wet else 1.0)); s.soot = move_toward(s.soot, (.40 if p.sooted else 0.0), dt * 1.4)
 	if absf(s.wet - s.get("w0", -1.0)) > .01: s.w0 = s.wet; g.shade("wet", s.wet)
@@ -167,7 +183,7 @@ func girl(w: int, dt: float, beat_: bool) -> void:
 func do_bear(dt: float, beat_: bool) -> void:
 	var b = sim.bear; bear.visible = b != null and (b.task != "gone" or bst.dive > 0.0) or (sim.beat == 3 and bst.dive > 0.0)
 	if b == null: gaze.light_energy = 0.0; if bst.dive <= 0.0: return
-	var task: String = b.task if b else "gone"; var x: float = b.x if b else L.bin; var sp: float = b.speed if b else 0.0; var pose := ""; var yaw: float = (b.facing if b else 1) * 1.0; var z := -.30; var calm: bool = b != null and b.suspicion < 25.0
+	var task: String = b.task if b else "gone"; var x: float = (lerpf(bear_px, b.x, alpha) if absf(bear_px - b.x) < .5 else b.x) if b else L.bin; var sp: float = b.speed if b else 0.0; var pose := ""; var yaw: float = (b.facing if b else 1) * 1.0; var z := -.30; var calm: bool = b != null and b.suspicion < 25.0
 	match task:
 		"post": pose = "shield" if sim.beat == 2 else "hum" if calm else "suspicious"
 		"listen": pose = "listen"; yaw = b.facing * .75
@@ -211,7 +227,7 @@ func light(_dt: float, beat_: bool) -> void:
 		var gl := .25 + 1.9 * fire_k; Look.mat("ember").set_shader_parameter("glow", gl)
 
 func things(dt: float) -> void:
-	props.crate.position.x = sim.crate.x; props.barrel.position.x = sim.barrel.x; props.plank.rotation.z = -atan(sim.tilt * L.tilt.swing / L.tilt.half)
+	props.crate.position.x = lerpf(sim.crate.px, sim.crate.x, alpha); props.barrel.position.x = lerpf(sim.barrel.px, sim.barrel.x, alpha); props.plank.rotation.z = -atan(sim.tilt * L.tilt.swing / L.tilt.half)
 	if sim.barrel.sooted != props.barrel.get_meta("soot", false): props.barrel.set_meta("soot", sim.barrel.sooted); for m in props.barrel.find_children("*", "MeshInstance3D", true, false): for i in m.mesh.get_surface_count(): var mt: ShaderMaterial = m.get_surface_override_material(i).duplicate(); mt.set_shader_parameter("soot", .75 if sim.barrel.sooted else 0.0); m.set_surface_override_material(i, mt)
 	fence_v += (sim.fence_lift * 1.95 - fence_y) * 90.0 * dt - fence_v * 9.0 * dt; fence_y += fence_v * dt; props.fence.position.y = fence_y
 	var pulling: bool = sim.dolls[1].target == "rope"; var goal: float = -.16 * sim.dolls[1].progress / L.rope.hold + sin(t * 9.0) * .05 if pulling else (.30 if sim.rope_pull > 0.0 or sim.fence_open else 0.0)
@@ -269,7 +285,7 @@ func squeeze(b: Dictionary, k: float) -> void: b.sq = k
 # ------------------------------------------------------------ 镜头：永远把两个人都放在画面里
 const FRAME := [[12.6, 1.95, 3.9], [14.2, 1.80, 13.0], [13.4, 1.70, 16.3], [10.6, 1.55, 20.6]]
 func look_cam(dt: float, snap := false) -> void:
-	var a: float = sim.dolls[0].x; var b: float = sim.dolls[1].x; var f: Array = FRAME[mini(sim.beat, 3)]; var asp := get_viewport().get_visible_rect().size.aspect(); var kx := 2.0 * tan(deg_to_rad(13.0)) * asp
+	var a: float = lerpf(sim.dolls[0].px, sim.dolls[0].x, alpha); var b: float = lerpf(sim.dolls[1].px, sim.dolls[1].x, alpha); var f: Array = FRAME[mini(sim.beat, 3)]; var asp := get_viewport().get_visible_rect().size.aspect(); var kx := 2.0 * tan(deg_to_rad(13.0)) * asp
 	var lo := minf(a, b) - 1.9; var hi := maxf(a, b) + 1.9
 	if sim.beat in [1, 2] and sim.bear and sim.bear.task != "gone" and maxf(a, b) > 8.0: lo = minf(lo, sim.bear.x - 1.6); hi = maxf(hi, sim.bear.x + 1.6)
 	var w := hi - lo; var d := clampf(maxf(w / kx, f[0]), 9.0, 21.0); var half := d * kx / 2.0; var x := (lo + hi) / 2.0; x = clampf(lerpf(x, clampf(f[2], hi - half, lo + half), .5), L.left + half - .9, L.right - half + .9)
@@ -277,6 +293,6 @@ func look_cam(dt: float, snap := false) -> void:
 	var goal := Vector3(x, y, 0)
 	if cam_goal != null: goal = cam_goal[0]; d = cam_goal[1]
 	var k := 1.0 if snap else 1.0 - exp(-dt * (2.6 if cam_goal == null else 1.5)); focus = focus.lerp(goal, k); dist = lerpf(dist, d, k); shake = maxf(0.0, shake - dt * 2.2)
-	var j := Vector3(sin(t * 61.0), sin(t * 53.0 + 1.0), 0) * shake * shake * .10
+	var j := Vector3(sin(t * 61.0), sin(t * 53.0 + 1.0), 0) * shake * shake * (.10 if cam_shake else 0.0)
 	cam.look_at_from_position(focus + Vector3(0, .42, dist) + j, focus + j * .6 + Vector3(0, -.05, 0)); var at: CameraAttributesPractical = cam.attributes
 	if at: at.dof_blur_far_distance = dist + 1.9; at.dof_blur_far_transition = 3.0; at.dof_blur_near_distance = dist - 1.7; at.dof_blur_near_transition = 1.2

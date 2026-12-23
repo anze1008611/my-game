@@ -128,7 +128,7 @@ func act(p: Mover.Doll, i: Dictionary) -> void:
 		p.target = ""; p.progress = 0.0
 		if pressed: tap(p)
 	if p.who == 0:
-		var can := p.water and not p.crouch and not p.bundled
+		var can: bool = p.water and not p.crouch and not p.bundled and not i.down   # 瞄准时按下：不泼了
 		if can and i.ability: p.charge = minf(1.0, maxf(0.0, p.charge) + STEP / T.water.chargeSeconds)
 		elif can and p.charge >= 0.0: throw_water(p); p.charge = -1.0
 		else: p.charge = -1.0
@@ -275,7 +275,9 @@ func aim_path(p: Mover.Doll) -> Dictionary:
 		if q.y < 0.0: break
 		var stop := false
 		for r in S: if r.has_point(q): stop = true; hit = "wall"
+		if bear and bear.task != "gone" and T.water.liftSpeed < T.water.gravity * s and absf(q.x - bear.x) < T.bear.width / 2 and q.y < T.bear.height: stop = true; hit = "bear"
 		if stop: break
+	if fire_on and absf(out[-1].x - L.fire.x) <= T.water.splashRadius and out[-1].y < 0.6: hit = "fire"
 	return { "points": out, "hit": hit }
 
 func step_water() -> void:
