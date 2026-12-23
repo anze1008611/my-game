@@ -11,10 +11,11 @@ func ok(name: String, cond: bool, note := "") -> void:
 	if not cond: bad += 1
 	if not cond or note != "": print("%s  %s%s" % ["通过" if cond else "失败", name, "（%s）" % note if note != "" else ""])
 
+const ORDER := ["left", "right", "up", "down", "act", "ability"]
 func _init() -> void:
 	data = Data.load_all(); var args := OS.get_cmdline_user_args(); var only := args[0] if args.size() else ""; seeds = int(args[1]) if args.size() > 1 else 0
 	if args.size() > 2: zones = [int(args[2])]
-	for t: String in ["data", "tilt", "rules", "coop", "slow", "solo", "stuck"]:
+	for t: String in ["data", "tilt", "rules", "coop", "slow", "tab", "solo", "stuck"]:
 		if only == "" or only == t: call("t_" + t)
 	print("共 %d 项，失败 %d 项" % [ran, bad]); quit(1 if bad else 0)
 
@@ -108,6 +109,21 @@ class Masher:
 			left[k] = left.get(k, 0) - 1
 			if left[k] <= 0: left[k] = 5 + r.randi() % 80; on[k] = r.randf() < (lean if k == "right" else 1.0 - lean if k == "left" else 0.35 if k == "down" else 0.5)
 		return on.duplicate()
+
+## 一个人用 Tab 换着玩：每次只动一个，没动的那个保持蹲着、按住。四段都要能过
+func t_tab() -> void:
+	for beat in 4:
+		var s := Sim.new(data, beat); var bot := Bot.new(); var on := 0; var kept := {}; var since := 0.0; var t := 0
+		while t < 60 * 240 and s.phase != "won" and s.beat == beat:
+			t += 1; since += 1.0 / 60.0; var want: Array = bot.next(s); var mine: Dictionary = want[on]; var his: Dictionary = want[1 - on]
+			var idle: bool = not mine.values().any(func(v): return v) or (since > .8 and absf(s.dolls[on].vx) < .05 and not mine.get("ability", false)); var need: bool = ORDER.any(func(k): return his.get(k, false) != kept.get(k, false))
+			var fly: bool = on == 0 and s.dolls[1].launched and not s.dolls[1].grounded   # 细妹弹起来了，马上换成她
+			if (since > .35 and need and (idle or since > 2.5)) or fly:
+				var hold := {}; for k: String in ["down", "act", "ability"]: hold[k] = mine.get(k, false)
+				kept = hold; on = 1 - on; since = 0.0; mine = want[on]
+			var other := {}; for k: String in ORDER: other[k] = kept.get(k, false)
+			s.step([mine, other] if on == 0 else [other, mine])
+		ok("一个人用 Tab，第 %d 段能过" % (beat + 1), s.phase == "won" or s.beat > beat, "%.0f 秒，被兜 %d" % [t / 60.0, s.stats[beat].catches])
 
 func t_solo() -> void:
 	for who in 2:

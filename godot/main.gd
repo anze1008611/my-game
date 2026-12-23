@@ -44,10 +44,10 @@ func guess() -> int:
 		RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU, RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU: return 1
 	return 0
 ## 连着几秒不到 45 帧就降一档，只在自动时
-func watch_speed(dt: float) -> void:
+func watch_speed(dt: float, fps := Engine.get_frames_per_second(), focused := DisplayServer.window_is_focused()) -> void:
 	settle += dt
-	if options.quality >= 0 or settle < 4.0 or stage.quality == 0 or not DisplayServer.window_is_focused(): return
-	slow = slow + dt if Engine.get_frames_per_second() < 45.0 else maxf(0.0, slow - dt * 2.0)
+	if options.quality >= 0 or settle < 4.0 or stage.quality == 0 or not focused: return
+	slow = slow + dt if fps < 45.0 else maxf(0.0, slow - dt * 2.0)
 	if slow > 3.0: stage.set_quality(stage.quality - 1); slow = 0.0; settle = 0.0; hud.say(Text.t("lower"))
 
 # ------------------------------------------------------------ 换场

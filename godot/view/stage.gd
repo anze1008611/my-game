@@ -63,7 +63,7 @@ func shaft(x: float) -> MeshInstance3D:
 	for k in 4:
 		var p: Vector3 = a[k]; var q: Vector3 = a[(k + 1) % 4]
 		for v: Array in [[p, 0.0], [q, 0.0], [q + d, 1.0], [p, 0.0], [q + d, 1.0], [p + d, 1.0]]: st.set_uv(Vector2(0, v[1])); st.add_vertex(v[0])
-	var m := MeshInstance3D.new(); m.mesh = st.commit(); var s := ShaderMaterial.new(); s.shader = Shader.new(); s.shader.code = "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled; uniform float power = 1.; void fragment(){ ALBEDO = vec3(.30,.42,.80) * pow(1.-UV.y, 1.6) * .22 * power; }"
+	var m := MeshInstance3D.new(); m.mesh = st.commit(); var s := ShaderMaterial.new(); s.shader = Shader.new(); s.shader.code = "shader_type spatial; render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled; uniform float power = 1.; void fragment(){ ALBEDO = vec3(.30,.42,.80) * pow(clamp(1. - UV.y, 0., 1.), 1.6) * .22 * power; }"
 	m.material_override = s; m.visible = false; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m); return m
 
 func set_quality(q: int) -> void:
