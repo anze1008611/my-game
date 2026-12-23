@@ -34,6 +34,8 @@ func t_data() -> void:
 	ok("数字写成文字：这一项用内置的，别的改动保留", d.tuning.hitsToWin == 3.0 and d.tuning.meowCooldownSeconds == 2.0 and d.problems.size() == 1)
 	w.call("tuning.json", "{ \"players\": { \"gravity\": 0 } }"); d = Data.load_all(dir)
 	ok("重力填 0：退回内置值", d.tuning.players.gravity > 1.0 and d.tuning.players.has("xiu"))
+	w.call("tuning.json", char(0xFEFF) + "{ \"meowCooldownSeconds\": 2 }"); d = Data.load_all(dir)
+	ok("记事本存的文件（带文件头）：照样能读", d.problems.is_empty() and d.tuning.meowCooldownSeconds == 2.0)
 	for n in DirAccess.get_files_at(dir): DirAccess.remove_absolute(dir + "/" + n)
 	ok("每句台词都有中英文和说话人", d.story.lines.values().all(func(l): return l.zh != "" and l.en != "" and d.story.names.has(l.who)))
 

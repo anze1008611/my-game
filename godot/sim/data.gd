@@ -9,7 +9,7 @@ static func load_all(outside := "") -> Dictionary:
 		var path := outside.path_join(n + ".json")
 		if outside != "" and FileAccess.file_exists(path):
 			var text := FileAccess.get_file_as_string(path); var j := JSON.new()
-			if text.begins_with("\ufeff"): text = text.substr(1)
+			if text != "" and text.unicode_at(0) == 0xFEFF: text = text.substr(1)   # 记事本加的文件头。别写成字符串比较：导出后那个字符会变成空的
 			if j.parse(text) != OK:
 				out.problems.append("data/%s.json 第 %d 行附近格式不对，先用内置的。常见原因：少了逗号、多了逗号，或引号、括号没有成对。" % [n, j.get_error_line() + 1])
 			else:

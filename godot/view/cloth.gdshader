@@ -30,11 +30,11 @@ void fragment(){
 	float w = wet * smoothstep(.25, .6, big + wet * .45);
 	NORMAL = normalize(N - gv * bump * (1. - .55 * w));
 	vec3 c = mix(col, col2, clamp((n - .35) * 2.2, 0., 1.) * mixamt); c *= .80 + .42 * big;
-	c *= .82 + .36 * COLOR.b; c *= 1. + .25 * COLOR.r;
+	c *= .82 + .36 * COLOR.b; c *= 1. + .10 * COLOR.r;
 	if(lime > 0.){ float L = smoothstep(.50, .54, texture(noise, vec3(rp.x * .07, rp.y * .10, .3)).a + .16 * (big - .5) + .06 * (n - .5) + .045 * clamp(rp.y - 1.1, -1.5, 1.5)); c = mix(c, vec3(.40, .36, .28) * (.72 + .5 * n), L * lime); }
 	if(soot > 0.){ float s = smoothstep(.62 - soot * .5, .80 - soot * .35, texture(noise, rp * 1.1 + .2).a + .12); c = mix(c, vec3(.016, .014, .016) * (1. + 1.2 * COLOR.r), s * .93); }
 	c *= mix(1., .42, w);
 	float fr = pow(1. - clamp(dot(N, VIEW), 0., 1.), 3.);
-	ALBEDO = c + sheen * (1. - .8 * w) * fr * c; ROUGHNESS = mix(rough, .30, w); METALLIC = metal; SPECULAR = mix(.3, .6, w); EMISSION = c * glow;
+	ALBEDO = c + sheen * (1. - .8 * w) * (1. - .75 * COLOR.r) * fr * c; ROUGHNESS = mix(rough, .30, w); METALLIC = metal; SPECULAR = mix(.3, .6, w) * (1. - .92 * COLOR.r); EMISSION = c * glow;
 	if(back > 0.) BACKLIGHT = c * back;
 }

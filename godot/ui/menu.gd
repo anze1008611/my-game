@@ -110,15 +110,16 @@ func _draw() -> void:
 	var fs := 40; var gap := 66.0; var wide := 460.0
 	for q: Dictionary in items: wide = maxf(wide, f.get_string_size(label(q.k), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + (f.get_string_size(value(q.k), HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x + 130 if value(q.k) != "" else 90.0))
 	var h := gap * items.size() + 56; var x := 120.0 if page == "title" or (stack.size() > 0 and stack[0][0] == "title") else v.x / 2 - wide / 2; var y := v.y - h - 130 if page == "title" else (v.y - h) / 2 + 30
-	if page == "end": y = v.y - h - 60
+	if page == "end": x = v.x - wide - 130; y = v.y / 2 - 20
 	if page == "pause": title_line(Text.t("paused"), Vector2(x + wide / 2, y - 34), 48, true)
 	patch(Rect2(x, y, wide, h))
 	for i in items.size():
 		var r := Rect2(x + 22, y + 28 + i * gap, wide - 44, gap - 6); rects.append(r); var on := i == at
-		if on: var b := StyleBoxFlat.new(); b.bg_color = Color("c8443a") if items[i].k == "quit" and false else Color("2b86bd"); b.set_corner_radius_all(14); draw_style_box(b, r); draw_dashed_line(r.position + Vector2(12, 7), Vector2(r.end.x - 12, r.position.y + 7), Color(1, 1, 1, .6), 2.0, 9.0); draw_dashed_line(Vector2(r.position.x + 12, r.end.y - 7), r.end - Vector2(12, 7), Color(1, 1, 1, .6), 2.0, 9.0)
+		if on: var b := StyleBoxFlat.new(); b.bg_color = Color("2b86bd"); b.set_corner_radius_all(14); draw_style_box(b, r); draw_dashed_line(r.position + Vector2(12, 7), Vector2(r.end.x - 12, r.position.y + 7), Color(1, 1, 1, .6), 2.0, 9.0); draw_dashed_line(Vector2(r.position.x + 12, r.end.y - 7), r.end - Vector2(12, 7), Color(1, 1, 1, .6), 2.0, 9.0)
 		draw_string(f, Vector2(r.position.x + 24 + (6 * sin(t * 5) if on else 0.0), r.position.y + 45), label(items[i].k), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("fff8e8") if on else INK)
 		var s := value(items[i].k)
 		if s != "": var w := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x; draw_string(f, Vector2(r.end.x - w - 24, r.position.y + 43), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color("fff0c0") if on else Color("7a5c3c"))
+	if page == "end": return
 	var tip: String = Text.t("tip_menu") % "F / K"; hud_text(tip, Vector2(x + 6, v.y - 40 if page == "title" else y + h + 44), 24)
 func hud_text(s: String, p: Vector2, size_: int) -> void: draw_string_outline(hud.font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size_, 8, Color(.05, .04, .07, .8)); draw_string(hud.font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size_, Color(1, .96, .87, .9))
 func title_line(s: String, p: Vector2, size_: int, mid := false) -> void:

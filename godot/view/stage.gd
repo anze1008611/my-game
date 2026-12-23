@@ -8,7 +8,7 @@ const TICK := 1.0 / 14.0          # 布偶每秒换 14 个姿势，像定格动�
 var room: Resource; var L := {}; var sim; var fx: Fx
 var girls: Array[Girl] = []; var bear: BearDoll; var sacks: Array[Node3D] = []
 var env := Environment.new(); var cam := Camera3D.new(); var focus := Vector3(0, 1.7, 0); var dist := 9.0; var shake := 0.0; var cam_goal = null
-var moons: Array[SpotLight3D] = []; var shafts: Array[MeshInstance3D] = []; var fire: OmniLight3D; var fire_front: OmniLight3D; var lamp: OmniLight3D; var gaze: SpotLight3D; var rims: Array[DirectionalLight3D] = []; var door_light: SpotLight3D; var bounce: OmniLight3D; var face_fill: DirectionalLight3D
+var moons: Array[SpotLight3D] = []; var shafts: Array[MeshInstance3D] = []; var fire: OmniLight3D; var fire_front: OmniLight3D; var lamp: OmniLight3D; var gaze: SpotLight3D; var rims: Array[DirectionalLight3D] = []; var door_light: SpotLight3D; var bounce: OmniLight3D; var face_fill: DirectionalLight3D; var yard: OmniLight3D
 var props := {}; var flames := []; var hangs := []; var bowls: Array[Node3D] = []; var balls: Array[RigidBody3D] = []; var pushers := []; var embers: Node3D
 var fire_k := 1.0; var night := 0.0; var t := 0.0; var tick := 0.0; var door_open := 0.0; var bar_pos := 0.0; var basket := { "y": 3.15, "x": 14.9, "vy": 0.0, "state": "up", "spin": 0.0 }; var rope_y := 0.0; var rope_v := 0.0; var fence_y := 0.0; var fence_v := 0.0
 var gst := [{}, {}]; var bst := { "yaw": -1.0, "z": -.3, "dive": 0.0 }; var talk := { "xiu": 0.0, "mei": 0.0, "bear": 0.0 }; var tension := 0.0; var wash := 0.0; var strings := []; var ending := ""; var tableau := -1.0
@@ -51,6 +51,7 @@ func lights() -> void:
 	lamp = omni(Vector3(-.2, 2.55, .1), "ffb566", 3.4, 6.5); lamp.omni_attenuation = 1.1; lamp.light_size = .06; lamp.light_volumetric_fog_energy = .5
 	for q: Array in [[Vector3(-.35, 2.75, 0), "7f9fff", 1.0], [Vector3(-.25, -2.6, 0), "93acff", .8], [Vector3(-.55, .35, 0), "8ea0e0", .35]]:
 		var d := DirectionalLight3D.new(); d.rotation = q[0]; d.light_color = Color(q[1]); d.light_energy = q[2]; d.light_cull_mask = 2; d.light_volumetric_fog_energy = 0.0; d.light_specular = .3; add_child(d); rims.append(d)
+	yard = omni(Vector3(21.6, 4.6, -5.2), "a8c4ff", 0, 11, false); yard.light_volumetric_fog_energy = .2; yard.omni_attenuation = .8
 	bounce = omni(Vector3(9, 2.9, 1.7), "6f8fe0", 0, 9.5, false); bounce.omni_attenuation = .7; bounce.light_volumetric_fog_energy = 0.0; bounce.light_specular = .25
 	face_fill = DirectionalLight3D.new(); face_fill.rotation = Vector3(-.35, .5, 0); face_fill.light_color = Color("ffe2c0"); face_fill.light_cull_mask = 2; face_fill.light_specular = .2; face_fill.light_volumetric_fog_energy = 0.0; add_child(face_fill)
 	gaze = SpotLight3D.new(); gaze.light_color = Color("ffb52e"); gaze.spot_range = 5.6; gaze.spot_angle = 15; gaze.light_energy = 4; gaze.light_volumetric_fog_energy = 3.0; gaze.shadow_enabled = true; gaze.spot_attenuation = .8; gaze.light_cull_mask = 1 | 2
@@ -70,6 +71,7 @@ func set_quality(q: int) -> void:
 	var vp := get_viewport(); vp.msaa_3d = Viewport.MSAA_4X if q >= 2 else Viewport.MSAA_2X if q == 1 else Viewport.MSAA_DISABLED; vp.scaling_3d_scale = [.62, .85, 1.0][q]; vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q < 2 else Viewport.SCALING_3D_MODE_BILINEAR
 	for h in 2: for m in get_tree().get_nodes_in_group("fuzz%d" % h): m.visible = q >= 2 or (q == 1 and h == 0)
 	for s in shafts: s.visible = q < 2
+	vp.mesh_lod_threshold = [4.0, 2.5, 1.0][q]; fire.omni_shadow_mode = OmniLight3D.SHADOW_CUBE if q >= 2 else OmniLight3D.SHADOW_DUAL_PARABOLOID   # 中、低档：简模换得早一点，灶火的影子省一半
 	for m in moons: m.shadow_enabled = q >= 1
 	lamp.shadow_enabled = q >= 1; gaze.shadow_enabled = q >= 1; RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
 	var at := CameraAttributesPractical.new(); at.dof_blur_far_enabled = q >= 1; at.dof_blur_near_enabled = q >= 1; at.dof_blur_amount = .06; cam.attributes = at
@@ -205,22 +207,21 @@ func do_bear(dt: float, beat_: bool) -> void:
 	if absf(wash - bear.clean) > .002: bear.wash(move_toward(bear.clean, wash, dt * .9))
 	tension = move_toward(tension, 1.0 if task == "chase" else clampf((b.suspicion if b else 0.0) / 100.0, 0, .8), dt * 1.5)
 	var blind: bool = b == null or b.blind(); var g_on := 0.0 if blind or pose in ["shield"] and false else 1.0
-	gaze.light_energy = lerpf(gaze.light_energy, g_on * (4.5 + 8.0 * tension) * lerpf(.45, 1.0, night), 1.0 - exp(-dt * 8.0)); gaze.light_color = Color("ffc04a").lerp(Color("ff4a22"), clampf(tension * 1.3 - .25, 0, 1)); gaze.spot_range = T_sight() + .9
+	gaze.light_energy = lerpf(gaze.light_energy, g_on * (9.0 + 14.0 * tension) * lerpf(.6, 1.0, night), 1.0 - exp(-dt * 8.0)); gaze.light_color = Color("ffc04a").lerp(Color("ff4a22"), clampf(tension * 1.3 - .25, 0, 1)); gaze.spot_range = T_sight() + .9
 	if beat_: bear.act({ "speed": sp, "task": pose, "talk": talk.bear, "look": null }, TICK)
-	var up := bear.global_basis.inverse() * Vector3(b.facing if b else 1, -.22, .10).normalized() if b else Vector3.FORWARD # 目光总是朝它看的方向
-	if gaze.is_inside_tree() and b: gaze.global_basis = Basis.looking_at(Vector3(b.facing, -.20 + sin(t * .9) * .05, .06), Vector3.UP)
-	if up == Vector3.ZERO: pass
+	# 目光总是朝它看的方向
+	if gaze.is_inside_tree() and b: gaze.global_position = bear.nose.global_position + Vector3(b.facing * .30, .16, .12); gaze.global_basis = Basis.looking_at(Vector3(b.facing, -.20 + sin(t * .9) * .05, .06), Vector3.UP)
 func T_sight() -> float: return sim.T.bear.sightDark
 
 func light(_dt: float, beat_: bool) -> void:
 	var f := .88 + .10 * sin(t * 11.0) + .07 * sin(t * 23.7 + 1.0) + .05 * sin(t * 5.3)
 	fire.light_energy = 6.2 * fire_k * f; fire_front.light_energy = 1.9 * fire_k * f; fire.position.x = 12.4 + sin(t * 9.0) * .03; fire.visible = fire_k > .01; fire_front.visible = fire.visible
 	lamp.light_energy = 3.4 * lamp_on * (.95 + .05 * sin(t * 7.0 + sin(t * 3.1))); lamp.global_position = props.lamp.global_position + Vector3(0, -.22, 0); props.lampfire.scale = Vector3.ONE * (.9 + .15 * sin(t * 13.0)) * lamp_on
-	for m in moons: m.light_energy = lerpf(95.0, 150.0, night); m.light_volumetric_fog_energy = lerpf(.55, .42, night)
+	for m in moons: m.light_energy = lerpf(62.0, 140.0, night); m.light_volumetric_fog_energy = lerpf(.55, .42, night)
 	for s in shafts: s.material_override.set_shader_parameter("power", lerpf(.8, 1.5, night))
 	bounce.position = Vector3(focus.x, 2.9, 1.7); bounce.light_energy = lerpf(.35, 1.15, night); face_fill.light_energy = lerpf(.22, .30, night); face_fill.light_color = Color("ffe2c0").lerp(Color("cfdcff"), night)
 	env.ambient_light_energy = lerpf(.30, .50, night); rims[0].light_energy = lerpf(.75, 1.25, night); rims[1].light_energy = lerpf(.55, 1.0, night); rims[2].light_energy = lerpf(.22, .45, night)
-	door_light.light_energy = 70.0 * door_open; env.volumetric_fog_density = lerpf(.016, .024, night)
+	door_light.light_energy = 70.0 * door_open; yard.light_energy = 3.2 * door_open; env.volumetric_fog_density = lerpf(.016, .024, night)
 	if beat_:
 		var i := 0
 		for q: Dictionary in flames: i += 1; var h: float = q.h * fire_k * (.72 + .28 * sin(t * 9.0 + q.p) + .16 * sin(t * 17.0 + q.p * 2.0)); q.n.visible = h > .02; q.n.scale = Vector3(.45 + .1 * sin(t * 7.0 + q.p), maxf(h, .01), .45); q.n.rotation = Vector3(0, q.p, sin(t * 8.0 + q.p) * .16)

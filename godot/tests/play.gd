@@ -1,4 +1,4 @@
-extends SceneTree
+class_name PlayTest extends SceneTree
 ## 真的按键，从标题玩到结尾。用法：godot --path godot --fixed-fps 60 -s tests/play.gd -- --test 选项…
 ##   out=前缀 shots=a,b,c   到这些地方截图（要有画面）；不写就只跑一遍检查
 ##   pick=hf  结尾两个人各选什么；beat=2 从第几段开始；lang=en
@@ -11,18 +11,30 @@ func press(code: Key, on: bool) -> void:
 func tap(code: Key) -> void: press(code, true); await frames(3); press(code, false); await frames(2)
 func frames(n: int) -> void: for i in n: await process_frame
 func mark(k: String, delay := 0.0) -> void: if not marks.has(k): marks[k] = main.since if main else 0.0; if k in shots: shoot(k, delay)
+## 不截图的时候什么都不画，跑得快
+func blind(on: bool) -> void:
+	if shots.is_empty() and not opt.has("shots"): return
+	if on: root.disable_3d = true
+	root.size = Vector2i(320, 180) if on else (Vector2i(1280, 720) if opt.get("big", "") == "" else Vector2i(1920, 1080))
+	if main and main.hud: main.hud.visible = not on; main.menu.visible = not on
 func shoot(k: String, delay: float) -> void:
 	var n := int(delay * 60.0)
 	if n > 0: await frames(n)
-	RenderingServer.render_loop_enabled = true; await process_frame; await RenderingServer.frame_post_draw; await process_frame; await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(opt.out + k + ".png"); RenderingServer.render_loop_enabled = false; print("图 ", k)
+	blind(false); await process_frame; await RenderingServer.frame_post_draw; root.disable_3d = false
+	for i in 6: await process_frame   # 雾要画几帧才稳
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(opt.out + k + ".png"); blind(true); print("图 ", k); shots.erase(k)
+	if shots.is_empty(): quit(0)
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		var q := a.split("=", true, 1)
 		if q.size() == 2: opt[q[0]] = q[1]
-	shots = Array(opt.get("shots", "").split(",", false)); root.mode = Window.MODE_WINDOWED; root.size = Vector2i(1280, 720) if opt.get("big", "") == "" else Vector2i(1920, 1080); RenderingServer.render_loop_enabled = false; run()
+	shots = Array(opt.get("shots", "").split(",", false)); root.mode = Window.MODE_WINDOWED; root.size = Vector2i(1280, 720) if opt.get("big", "") == "" else Vector2i(1920, 1080); if opt.has("wide"): root.size = Vector2i(int(opt.wide), int(opt.wide) * 9 / 16)
+	blind(true); run()
 func run() -> void:
-	main = load("res://main.tscn").instantiate(); root.add_child(main); await frames(3)
+	await frames(3); main = current_scene   # 导出版里主场景已经自己开了
+	if main == null: main = load("res://main.tscn").instantiate(); root.add_child(main)
+	blind(true); await frames(3)
 	if opt.has("q"): main.options.quality = int(opt.q); main.apply_options("quality")
 	if opt.has("lang"): main.options.lang = opt.lang; main.apply_options("lang")
 	main.watch_speed(0.0); await frames(40); ok("标题出来了", main.state == "title" and main.menu.page == "title"); mark("title")
@@ -30,7 +42,7 @@ func run() -> void:
 	if opt.has("beat"):
 		main.begin(false, int(opt.beat)); await frames(2)
 	else:
-		if "settings" in shots: await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER); await frames(20); mark("settings"); await frames(6); await tap(KEY_ESCAPE); await tap(KEY_UP); await tap(KEY_UP); await tap(KEY_UP)
+		if "settings" in shots: main.menu.at = 0; await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_DOWN); await tap(KEY_ENTER); await frames(20); mark("settings"); await frames(16); await tap(KEY_ESCAPE); await tap(KEY_UP); await tap(KEY_UP); await tap(KEY_UP)
 		await tap(KEY_ENTER); ok("开场", main.state == "wake")
 		while main.state == "wake" and frame < 60 * 40:
 			frame += 1; await process_frame
@@ -38,6 +50,7 @@ func run() -> void:
 	ok("开始玩", main.state == "play", "用了 %.1f 秒" % main.since); bot = Bot.new(); var t0 := frame
 	while main.state == "play" and frame < limit:
 		frame += 1; var inp: Array = bot.next(main.sim)
+		if opt.has("idle"): inp = [{}, {"right": true}]   # 故意让熊抓到
 		for w in 2: for k: String in inp[w]: press(main.keys.code(w, k), inp[w][k])
 		look(); await process_frame
 	for c in held: press(c, false)
@@ -66,6 +79,7 @@ func look() -> void:
 		if e.has("splash") and e.hit: mark("hit%d" % s.hits, .14)
 		if e.has("unmasked"): mark("truth", 1.0)
 		if e.has("hid"): mark("bin", .5)
+		if e.has("caught"): mark("caught", .5)
 	if s.dolls[0].charge > .25: mark("aim")
 	if s.dolls[1].crouch and absf(s.dolls[1].x - s.L.fence.x) < .5: mark("crawl")
 	if s.beat == 3 and s.bar > .5: mark("bar")

@@ -9,7 +9,7 @@ func _init() -> void:
 		for r: String in h.rigs: for b: String in h.rigs[r]: var v: Array = h.rigs[r][b]; h.rigs[r][b] = Vector3(v[0], v[1], v[2])
 		p.rigs = h.rigs; var tri := 0
 		for m: String in h.meshes:
-			var mesh := ArrayMesh.new()
+			var im := ImporterMesh.new()
 			for s: Dictionary in h.meshes[m]:
 				var get_buf := func(k: String) -> PackedByteArray: f.seek(base + int(s[k][0])); return f.get_buffer(int(s[k][1]))
 				var A := []; A.resize(Mesh.ARRAY_MAX)
@@ -19,8 +19,9 @@ func _init() -> void:
 				for i in v.size(): col[i] = Color8(cb[i * 4], cb[i * 4 + 1], cb[i * 4 + 2], 255)
 				A[Mesh.ARRAY_VERTEX] = v; A[Mesh.ARRAY_NORMAL] = get_buf.call("n").to_vector3_array(); A[Mesh.ARRAY_COLOR] = col; A[Mesh.ARRAY_TEX_UV] = uv; A[Mesh.ARRAY_TEX_UV2] = uv2; A[Mesh.ARRAY_INDEX] = get_buf.call("t").to_int32_array()
 				if s.has("b"): A[Mesh.ARRAY_BONES] = get_buf.call("b").to_int32_array(); A[Mesh.ARRAY_WEIGHTS] = get_buf.call("w").to_float32_array()
-				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A, [], {}); mesh.surface_set_name(mesh.get_surface_count() - 1, s.mat); tri += A[Mesh.ARRAY_INDEX].size() / 3
-			p.meshes[m] = mesh
+				im.add_surface(Mesh.PRIMITIVE_TRIANGLES, A, [], {}, null, s.mat); tri += A[Mesh.ARRAY_INDEX].size() / 3
+			if not m.contains("_fz"): im.generate_lods(60.0, 25.0, [])   # 远处自动换简模，省显卡
+			p.meshes[m] = im.get_mesh()
 		var out := "res://assets/%s.res" % name; var e := ResourceSaver.save(p, out, ResourceSaver.FLAG_COMPRESS)
 		print(name, " ", "ok" if e == OK else "错误 %d" % e, " 三角形 ", tri, " 文件 %.1f MB" % (FileAccess.open(out, FileAccess.READ).get_length() / 1e6))
 	quit()

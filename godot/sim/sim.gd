@@ -354,8 +354,8 @@ func prompt(p: Mover.Doll) -> Dictionary:
 	if h.id != "": return { "key": "act", "zh": text[h.id][0], "en": text[h.id][1], "progress": bar if h.id == "door" else (p.progress / h.seconds if p.target == h.id else 0.0) }
 	if p.who == 0:
 		if has_ladle() and not p.water and near_any(p.x, L.jars, 0.55): return { "key": "act", "zh": "舀水", "en": "Fill the ladle", "progress": 0.0 }
-		if near_push(p).size() and p.pushing == 0: return { "key": "act", "zh": "抓住，可以往回拉", "en": "Grab to pull back", "progress": 0.0 }
-	elif near_any(p.x, L.pots, 0.55) and p.y < 0.05 and beat >= 1 and (not p.sooted or p.ash < int(T.ash.handfuls)): return { "key": "ability", "zh": "取灰抹身", "en": "Put on soot", "progress": 0.0 }
+		if p.grounded and p.pushing == 0 and near_push(p).size(): return { "key": "act", "zh": "抓住，可以往回拉", "en": "Grab to pull back", "progress": 0.0 }
+	elif near_any(p.x, L.pots, 0.55) and p.y < 0.05 and beat >= 1 and (not p.sooted or p.ash <= 0): return { "key": "ability", "zh": "取灰抹身", "en": "Put on soot", "progress": 0.0 }
 	elif p.ash > 0 and p.sooted and soot_target(p): return { "key": "ability", "zh": "把桶抹黑", "en": "Soot the barrel", "progress": 0.0 }
 	if p.grounded and p.y < 0.05:
 		if absf(p.x - L.cat) < 0.5: return { "key": "act", "zh": "摸猫", "en": "Pet the cat", "progress": 0.0 }

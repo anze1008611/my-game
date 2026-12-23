@@ -99,8 +99,8 @@ func doll(who: int, sim) -> void:
 		return
 	if p.charge >= 0.0: aim(sim, p)
 	if sim.beat == 0 and (moved[who] < 1.2 or not jumped[who]) and not (game.keys.solo and game.keys.active != who):   # 头一回：告诉你键在哪
-		var x := c.x - 150.0; var y := c.y - 34.0; var K = game.keys
-		patch(Rect2(x - 18, y - 74, 336, 108), CLOTH, tint, .93, 18); var a := cap(Vector2(x, y - 34), K.name_of(who, "left"), 26, false); a += cap(Vector2(x + a + 6, y - 34), K.name_of(who, "right"), 26, false) + 6; put(Text.t("move"), Vector2(x + a / 2, y + 20), 24, INK, true); a += 26; var b := cap(Vector2(x + a, y - 34), K.name_of(who, "up"), 26); put(Text.t("jump"), Vector2(x + a + b / 2, y + 20), 24, INK, true); a += b + 26; b = cap(Vector2(x + a, y - 34), K.name_of(who, "down"), 26); put(Text.t("crouch"), Vector2(x + a + b / 2, y + 20), 24, INK, true); return
+		var other: float = sim.dolls[1 - who].x; var side := 0.0 if absf(other - p.x) > 3.2 else 128.0 * (1.0 if p.x > other else -1.0); var x := c.x - 150.0 + side; var y := c.y - 34.0; var K = game.keys
+		var gp := 26.0 if Text.lang == "zh" else 52.0; patch(Rect2(x - 18, y - 74, 284 + gp * 2, 108), CLOTH, tint, .93, 18); var a := cap(Vector2(x, y - 34), K.name_of(who, "left"), 26, false); a += cap(Vector2(x + a + 6, y - 34), K.name_of(who, "right"), 26, false) + 6; put(Text.t("move"), Vector2(x + a / 2, y + 20), 24, INK, true); a += gp; var b := cap(Vector2(x + a, y - 34), K.name_of(who, "up"), 26); put(Text.t("jump"), Vector2(x + a + b / 2, y + 20), 24, INK, true); a += b + gp; b = cap(Vector2(x + a, y - 34), K.name_of(who, "down"), 26); put(Text.t("crouch"), Vector2(x + a + b / 2, y + 20), 24, INK, true); return
 	var q: Dictionary = sim.prompt(p)
 	if q.is_empty() or p.charge >= 0.0: pop[who] = 0.0; return
 	pop[who] = minf(1.0, pop.get(who, 0.0) + .12); var e: float = pop[who]; var s: String = q[Text.lang]; var key: String = game.keys.name_of(who, q.key); var kw := maxf(width(key, 30) + 22, 48.0); var w := kw + width(s, 28) + 44; var r := Rect2(c.x - w / 2, c.y - 66 + (1.0 - e) * 18, w, 62)
@@ -135,4 +135,4 @@ func final(v: Vector2) -> void:
 			if g.keys.solo and w == 1 and g.picks[0] == "": continue
 			for i in 2: var kw := cap(Vector2(x - 180, r.position.y + 110 + i * 66), g.keys.name_of(w if not g.keys.solo else g.keys.active, ["act", "ability"][i]), 32); put(Text.pick(C[["hand", "face"][i]]), Vector2(x - 160 + kw, r.position.y + 122 + i * 66), 38, INK)
 	if g.end_part == 5:
-		var ls: PackedStringArray = g.end_stats.split("\n"); var w := maxf(width(ls[0], 44), width(ls[1], 30)) + 110; patch(Rect2(v.x / 2 - w / 2, 70, w, 170), CLOTH, INK, .96, 24); put(ls[0], Vector2(v.x / 2, 140), 44, INK, true); put(ls[1], Vector2(v.x / 2, 198), 30, Color("7a5c3c"), true)
+		var ls: PackedStringArray = g.end_stats.split("\n"); var w := maxf(width(ls[0], 44), width(ls[1], 30)) + 110; var cx := maxf(v.x - 390.0, 0.0); var y0 := v.y / 2 - 250; cx = minf(cx, v.x - w / 2 - 50); patch(Rect2(cx - w / 2, y0, w, 170), CLOTH, INK, .96, 24); put(ls[0], Vector2(cx, y0 + 70), 44, INK, true); put(ls[1], Vector2(cx, y0 + 128), 30, Color("7a5c3c"), true)

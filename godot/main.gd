@@ -14,6 +14,7 @@ func _ready() -> void:
 	teller = Teller.new(); teller.story = data.story; teller.sound = sound; teller.stage = stage; stage.fx.sound.connect(sound.play); stage.fx.rumble.connect(keys.rumble); keys.pads_changed.connect(on_pads); Input.joy_connection_changed.connect(keys.joy)
 	for k: String in options: apply_options(k, false)
 	to_title()
+	for q: String in data.problems: print("[data] ", q)
 	if data.problems.size() > 0: state = "problem"; menu.close()
 
 func outside() -> String: return "" if OS.has_feature("editor") else OS.get_executable_path().get_base_dir().path_join("data")
@@ -56,7 +57,7 @@ func to_title() -> void:
 	paused = false; fresh(); state = "title"; since = 0.0; stage.alive = [0.0, 0.0]; stage.cam_goal = [Vector3(-.35, 1.42, 0), 7.6]; stage.look_cam(0.0, true); menu.open("title"); hud.visible_play = false; sound.full_on = true; hud.iris = 0.0
 func begin(solo: bool, beat := 0) -> void:
 	menu.close(); fresh(beat); keys.solo = solo; keys.active = 0; since = 0.0; hud.moved = [0.0, 0.0]; hud.jumped = [false, false]
-	if beat == 0: state = "wake"; stage.alive = [0.0, 0.0]; stage.cam_goal = [Vector3(-.2, 1.25, 0), 6.4]; teller.say("open1", .5); teller.say("open2", .5)
+	if beat == 0: state = "wake"; stage.alive = [0.0, 0.0]; stage.cam_goal = [Vector3(-.2, 1.02, 0), 6.6]; teller.say("open1", .5); teller.say("open2", .5)
 	else: stage.alive = [1.0, 1.0]; play(true)
 	if beat == 3: stage.wash = 1.0
 func play(first := false) -> void:
@@ -136,6 +137,7 @@ func little(dt: float) -> void:
 func events() -> void:
 	for e: Dictionary in sim.drain():
 		log_.append(e)
+		if e.get("say", "") in ["suspicious", "search"]: sound.play("warn", sim.bear.x)
 		if e.has("say"): teller.say(e.say)
 		elif e.has("beat"): hud.goal_big = 5.0; hud.hint_left = 0.0; teller.on_beat(e.beat, sim.stats[e.beat].seconds == 0.0)
 		elif e.has("phase"):
@@ -156,7 +158,8 @@ func wake(_dt: float) -> void:
 # ------------------------------------------------------------ 结尾
 var end_part := 0; var end_wait := 0.0
 func finish() -> void:
-	state = "ending"; end_part = 0; end_wait = 0.0; since = 0.0; picks = ["", ""]; hud.visible_play = false; teller.clear(); teller.say("end1", 1.6); teller.say("end2", .4); sound.play("dooropen", 21.2, 2.0); sound.full_on = true; keys.release_all(); stage.cam_goal = [Vector3(20.55, 1.35, 0), 8.2]
+	state = "ending"; end_part = 0; end_wait = 0.0; since = 0.0; picks = ["", ""]; hud.visible_play = false; sim.ladle = "floor"; sim.ladle_x = 19.75; sim.ladle_y = 0.0; for p in sim.dolls: p.target = ""; p.crouch = false; p.water = false; p.charge = -1.0
+	teller.clear(); teller.say("end1", 1.6); teller.say("end2", .4); sound.play("dooropen", 21.2, 2.0); sound.full_on = true; keys.release_all(); stage.cam_goal = [Vector3(20.2, 1.30, 0), 8.2]
 	var s := { "sec": 0.0, "catches": 0, "rescues": 0, "restarts": 0 }
 	for b: Dictionary in sim.stats: s.sec += b.seconds; s.catches += b.catches; s.rescues += b.rescues; s.restarts += b.restarts
 	end_stats = Text.t("time") % [int(s.sec) / 60, int(s.sec) % 60] + "\n" + Text.t("stat") % [s.catches, s.rescues, s.restarts]
@@ -177,4 +180,5 @@ func ending(dt: float) -> void:
 	elif end_part == 4 and not teller.busy(): end_part = 5; menu.open("end")
 func tableau() -> void:
 	for w in 2: var s: Dictionary = stage.gst[w]; s.face_yaw = [.22, -.22][w] if picks[0] == "f" or picks[1] == "f" else 0.0; s.face_z = -.35; s.end = ("reach" if w == 0 else "reach0") if picks[w] == "h" else "silly"; s.mood = "happy"
-	stage.cam_goal = [Vector3(21.05, 1.05, 0), 5.6]; sound.play("bowl4", INF, 0.0); sound.play("bowl2", INF, -3.0)
+	if picks[0] == "h" and picks[1] == "h": sim.dolls[0].x += .05; sim.dolls[1].x -= .05   # 靠近一点，手才碰得到
+	stage.cam_goal = [Vector3(20.75, 1.02, 0), 5.6]; sound.play("bowl4", INF, 0.0); sound.play("bowl2", INF, -3.0)

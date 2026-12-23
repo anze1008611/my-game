@@ -33,7 +33,8 @@ for x in COL:
     with near(x): tube([(x,Y-.06,0),(x+J(),Y-.06,2.6),(x+J(),Y-.06,TOP+.6)],[.125,.115,.105],'wood2',n=22); lathe([(.0,.0),(.20,.0),(.215,.05),(.19,.11),(0,.11)],'stone',c=(x,Y-.08,0),n=14,seg=28)
 for a,b in zip(COL,COL[1:]):
     for z,h in((1.24,.10),(3.05,.13),(4.25,.12)):
-        with near((a+b)/2): box(((a+b)/2,Y-.03,z),(b-a,.13,h),'woodx',.015)
+        for c,d in([(a,DOOR[0]),(DOOR[1],b)] if a<DOOR[0]<b and z<DOOR[3] else [(a,b)]):  # 门洞里不横梁
+            with near((a+b)/2): box(((c+d)/2,Y-.03,z),(d-c,.13,h),'woodx',.015)
     n=max(1,round((b-a)/1.35))
     for i in range(1,n):
         x=a+(b-a)*i/n
@@ -75,6 +76,12 @@ while x<22.6:
     with near(x): box((x,-.4,5.30),(.085,4.8,.07),'wood2',.01,rot('X',-.07)); 
     x+=.42
 with near(9): box((9.6,-.4,5.42),(27,5.2,.05),'soot',0,rot('X',-.07))
+# 两边的幕布：靛蓝粗布，挡住台外
+for x0,x1 in((-9.0,-3.15),(22.35,28.5)):
+    n=int((x1-x0)*26); K=14; zs=np.linspace(-1.4,6.4,K); V=[]; inner=x1 if x0<0 else x0
+    for k,z in enumerate(zs):
+        for i in range(n+1): x=x0+(x1-x0)*i/n; f=.10+.03*math.sin(z*.9); V.append((x+.02*math.sin(z*1.3+i*.2),-2.86+f*math.sin((x-inner)*9.5+.25*math.sin(z*.8))+.03*math.sin((x-inner)*23),z))
+    with near(x0+1): make(V,[(k*(n+1)+i,k*(n+1)+i+1,(k+1)*(n+1)+i+1,(k+1)*(n+1)+i) for k in range(K-1) for i in range(n)],'curtain')
 # ---------- 灶 ----------
 sx,sy=12.4,1.17
 def bricks(x0,x1,z1,y,skip=None):

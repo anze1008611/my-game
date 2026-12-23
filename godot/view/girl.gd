@@ -73,8 +73,8 @@ func act(s: Dictionary, dt: float) -> void:
 		"tap": k = .95; p.lean = .30; p.h1 = Vector3(.05, .50 if s.age < .12 else .62, .33) * U; m = "smile"
 		"land": k = .95; var a: float = 1.0 - s.age * 4.0; p.off = Vector3(0, -.14 * a, 0) * U; p.lean += .22 * a; p.knee = .6; p.flare = .30 * a; p.h0 = Vector3(-.34, .55, .04) * U; p.h1 = Vector3(.34, .55, .04) * U
 		"shake": k = .9; p.head = Vector3(.1, sin(t * 40.0) * .5, 0); p.twist = sin(t * 40.0 + 1.0) * .22; p.h0 = Vector3(-.30, .50, .05) * U; p.h1 = Vector3(.30, .50, .05) * U; eye = "shut"; m = "sad"
-		"reach": k = .5; p.h1 = Vector3(.30, .52, .16) * U; m = "smile"; eye = "open"; face = Vector2(.9, 0)
-		"reach0": k = .5; p.h0 = Vector3(-.30, .52, .16) * U; m = "smile"; face = Vector2(-.9, 0)
+		"reach": k = .5; p.h1 = Vector3(.32, .47, .16) * U; m = "smile"; eye = "open"; face = Vector2(.9, 0)
+		"reach0": k = .5; p.h0 = Vector3(-.32, .60, .16) * U; m = "smile"; face = Vector2(-.9, 0)
 		"silly": k = .7; var a := sin(t * 14.0) * .03; p.h0 = Vector3(-.23, .96 + a, .14) * U; p.h1 = Vector3(.23, .96 - a, .14) * U; p.elbow = Vector3(1.2, .4, .2); p.head = Vector3(0, 0, sin(t * 5.0) * .22); m = "tongue"; eye = "joy" if fmod(t, 1.4) < .7 else "open"
 		"wave": k = .7; p.h1 = Vector3(.27, .98 + .02 * sin(t * 12.0), .10) * U; p.h1.x += sin(t * 12.0) * .07; m = "grin"
 	if s.look != null: face = s.look
