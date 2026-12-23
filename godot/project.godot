@@ -5,6 +5,10 @@ config/name="熊家婆之夜 · 布偶灶下"
 config/version="0.3.0"
 run/main_scene="res://main.tscn"
 config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.075, 0.07, 0.12, 1)
+boot_splash/image="res://splash.png"
+boot_splash/stretch_mode=0
+boot_splash/minimum_display_time=300
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [display]

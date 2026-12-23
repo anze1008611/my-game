@@ -19,7 +19,7 @@ func build() -> void:
 		"title": for k: String in ["start", "solo", "pick", "settings", "quit"]: items.append({ "k": k })
 		"pause": for k: String in ["resume", "again", "settings", "title", "quit"]: items.append({ "k": k })
 		"pick": for i in 4: items.append({ "k": "beat%d" % i })
-		"settings": for k: String in ["quality", "full", "sfx", "music", "scheme", "test", "pads", "shake", "lang", "back"]: items.append({ "k": k })
+		"settings": for k: String in ["quality", "bright", "full", "sfx", "music", "scheme", "test", "pads", "shake", "lang", "back"]: items.append({ "k": k })
 		"end": for k: String in ["replay", "title", "quit"]: items.append({ "k": k })
 	at = clampi(at, 0, maxi(0, items.size() - 1))
 func value(k: String) -> String:
@@ -27,6 +27,7 @@ func value(k: String) -> String:
 	match k:
 		"quality": return Text.t("q-1") % Text.t("q%d" % game.stage.quality) if o.quality < 0 else Text.t("q%d" % o.quality)
 		"full": return Text.t("full%d" % int(o.full))
+		"bright": return "●".repeat(int(o.bright) + 1) + "○".repeat(4 - int(o.bright))
 		"sfx", "music": return "●".repeat(int(o[k])) + "○".repeat(10 - int(o[k]))
 		"scheme": return game.data.controls.schemes[o.scheme].name if Text.lang == "zh" else "%d / 3" % (o.scheme + 1)
 		"pads": return Text.t("pads%d" % int(o.pads))
@@ -38,6 +39,7 @@ func change(k: String, d: int) -> void:
 	match k:
 		"quality": o.quality = wrapi(o.quality + d, -1, 3)
 		"full": o.full = not o.full
+		"bright": o.bright = clampi(int(o.bright) + d, 0, 4)
 		"sfx", "music": o[k] = clampi(int(o[k]) + d, 0, 10)
 		"scheme": o.scheme = wrapi(int(o.scheme) + d, 0, game.data.controls.schemes.size())
 		"pads": o.pads = not o.pads

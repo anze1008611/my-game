@@ -3,7 +3,7 @@ extends Node
 const Data := preload("res://sim/data.gd"); const Sim := preload("res://sim/sim.gd"); const Stage := preload("res://view/stage.gd"); const Keys := preload("res://ui/keys.gd"); const Sound := preload("res://ui/sound.gd"); const Teller := preload("res://ui/teller.gd"); const Hud := preload("res://ui/hud.gd"); const Menu := preload("res://ui/menu.gd"); const Text := preload("res://ui/text.gd")
 const SAVE := "user://settings.cfg"
 var data: Dictionary; var sim; var stage; var keys: Keys; var sound; var teller; var hud; var menu; var state := "load"; var paused := false; var acc := 0.0; var since := 0.0
-var options := { "quality": -1, "full": true, "sfx": 8, "music": 6, "scheme": 0, "pads": false, "shake": true, "lang": "zh" }
+var options := { "quality": -1, "bright": 2, "full": true, "sfx": 8, "music": 6, "scheme": 0, "pads": false, "shake": true, "lang": "zh" }
 var picks := ["", ""]; var fps_label: Label; var slow := 0.0; var settle := 0.0; var warned := false; var end_stats := ""; var bear_px := 0.0; var bear_was := ""; var creak := 0.0; var log_ := []
 
 func _ready() -> void:
@@ -22,10 +22,11 @@ func load_options() -> void:
 	var c := ConfigFile.new()
 	if c.load(SAVE) != OK: return
 	for k: String in options: var v: Variant = c.get_value("options", k, options[k]); if typeof(v) == typeof(options[k]): options[k] = v
-	options.quality = clampi(options.quality, -1, 2); options.sfx = clampi(options.sfx, 0, 10); options.music = clampi(options.music, 0, 10); options.scheme = clampi(options.scheme, 0, 2); options.lang = "en" if options.lang == "en" else "zh"
+	options.quality = clampi(options.quality, -1, 2); options.bright = clampi(options.bright, 0, 4); options.sfx = clampi(options.sfx, 0, 10); options.music = clampi(options.music, 0, 10); options.scheme = clampi(options.scheme, 0, 2); options.lang = "en" if options.lang == "en" else "zh"
 func apply_options(k: String, save := true) -> void:
 	match k:
 		"quality": stage.set_quality(options.quality if options.quality >= 0 else guess()); slow = 0.0; settle = 0.0
+		"bright": stage.env.tonemap_exposure = 1.18 * [.72, .86, 1.0, 1.25, 1.55][options.bright]
 		"full": if DisplayServer.get_name() != "headless" and not testing(): DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if options.full else DisplayServer.WINDOW_MODE_WINDOWED)
 		"sfx": sound.volume("Sfx", pow(options.sfx / 10.0, 1.6)); sound.volume("Voice", pow(options.sfx / 10.0, 1.6))
 		"music": sound.volume("Music", pow(options.music / 10.0, 1.6))

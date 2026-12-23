@@ -6,6 +6,7 @@ rm -rf build && mkdir -p "$O/data"; touch build/.gdignore
 $G --headless --path . --import > /dev/null 2>&1 || true
 $G --headless --path . --export-release Windows "$O/布偶灶下.exe" 2>&1 | grep -iE "error|warn" || true
 cp data/*.json "$O/data/"; cp fonts/OFL.txt "$O/字体许可.txt"
+$G --headless --path . -s tools/licenses.gd -- "$PWD/$O/引擎许可.txt" > /dev/null
 python3 - "$O" <<'P'
 # 文本加 BOM 和 Windows 换行，记事本不会乱；zip 用 Python 打，中文文件名在 Windows 上才不是乱码
 import sys,os,zipfile

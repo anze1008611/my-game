@@ -23,6 +23,7 @@ func go() -> void:
 	main.keys.joy(0, true); main.keys.joy(1, true); x = main.sim.dolls[0].x; mx = main.sim.dolls[1].x; stick(0, -1.0); stick(1, 1.0); await frames(15); ok("两个手柄：各管一个", main.sim.dolls[0].x < x - .2 and main.sim.dolls[1].x > mx + .2); stick(0, 0.0); stick(1, 0.0); main.keys.joy(0, false); main.keys.joy(1, false); main.resume()
 	# 换键位
 	main.options.scheme = 1; main.apply_options("scheme"); ok("换键位后提示也跟着换", main.keyed("按 K 学猫叫。") == "按 。 学猫叫。", main.keyed("按 K 学猫叫。")); main.options.scheme = 0; main.apply_options("scheme")
+	var was: float = main.stage.env.tonemap_exposure; main.menu.change("bright", 1); ok("亮度能调", main.stage.env.tonemap_exposure > was * 1.2 and main.menu.value("bright") == "●●●●○"); main.menu.change("bright", -1)
 	# 自动画质
 	main.options.quality = -1; main.stage.set_quality(2); main.settle = 0.0; main.slow = 0.0; for i in 100: main.watch_speed(.1, 60.0, true)
 	ok("不卡就不降画质", main.stage.quality == 2)

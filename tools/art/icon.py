@@ -17,3 +17,4 @@ def pt(t):
     return N/2+x,N/2+y
 for i in range(44): d.line([pt((i+j/6*.56)/44) for j in range(7)],fill=(244,226,184,255),width=13)
 o.save(sys.argv[2]+'/icon.png'); o.save(sys.argv[2]+'/icon.ico',sizes=[(s,s) for s in(16,24,32,48,64,128,256)])
+o.resize((360,360),Image.LANCZOS).save(sys.argv[2]+'/splash.png')   # 开机画面
